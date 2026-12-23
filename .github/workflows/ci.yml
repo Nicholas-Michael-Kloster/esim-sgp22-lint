@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run unit test suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Run CLI smoke checks
+        run: |
+          python -m esim_sgp22_lint lpa 'LPA:1$smdp.example.invalid$DEMO-MATCH-001$2.23.146.1.1$1' --json --redact
+          python -m esim_sgp22_lint tlv 'BF21185A0A980021436587092143F092074578616D706C65950102' --json --redact
